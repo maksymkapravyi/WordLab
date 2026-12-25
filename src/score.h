@@ -1,6 +1,8 @@
 #ifndef SCORE_H
 #define SCORE_H
 
-int score(char **board, int board_rows, int board_cols, const char *word,
+#include "reader.h"
+
+int score(board_t board, const char *word,
           char direction, int start_col, int start_row);
 #endif

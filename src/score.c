@@ -3,7 +3,7 @@
 
 //suma liter dodatkowych slow
 //jezeli row_step = 1 to idzie w prawo, jezeli col_step = -1 to idzie do gory itd
-static int sum_side(char **board, int board_rows, int board_cols,
+static int sum_side(board_t board,
                     int row, int col, int row_step, int col_step)
 {
     int sum = 0;
@@ -11,9 +11,9 @@ static int sum_side(char **board, int board_rows, int board_cols,
     row += row_step;
     col += col_step;
 
-    while (row >= 0 && row < board_rows && col >= 0 && col < board_cols
-           && board[row][col] != '.') {
-        sum += LETTER_POINTS[board[row][col] - 'A'];
+    while (row >= 0 && row < board.row_count && col >= 0 && col < board.col_count
+           && board.cells[row][col] != '.') {
+        sum += LETTER_POINTS[board.cells[row][col] - 'A'];
         row += row_step;
         col += col_step;
     }
@@ -21,7 +21,7 @@ static int sum_side(char **board, int board_rows, int board_cols,
     return sum;
 }
 
-int score(char **board, int board_rows, int board_cols, const char *word,
+int score(board_t board, const char *word,
           char direction, int start_col, int start_row)
 {
     int total = 0;
@@ -39,11 +39,9 @@ int score(char **board, int board_rows, int board_cols, const char *word,
         total += LETTER_POINTS[word[i] - 'A'];
 
         //idziemy w boki od tego slowa i doliczamy te punkty
-        if (board[row][col] == '.') {
-            total += sum_side(board, board_rows, board_cols,
-                                 row, col, col_step, row_step)
-                      + sum_side(board, board_rows, board_cols,
-                                 row, col, -col_step, -row_step);
+        if (board.cells[row][col] == '.') {
+            total += sum_side(board, row, col, col_step, row_step)
+                   + sum_side(board, row, col, -col_step, -row_step);
         }
     }
     return total;

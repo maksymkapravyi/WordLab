@@ -1,21 +1,24 @@
 #include <stdio.h>
+#include "reader.h"
 #include "score.h"
 
 int main(void)
 {
-    char row1[] = ".......";
-    char row2[] = ".......";
-    char row3[] = "..KOT..";
-    char row4[] = "....O..";
-    char row5[] = "....M..";
-    char row6[] = ".......";
-    char row7[] = ".......";
+    board_t board;
 
-    char *rows[] = {row1, row2, row3, row4, row5, row6, row7};
-    char **board = rows;
+    if (load_board("przyklady/A.txt", &board) != 0) {
+        fprintf(stderr, "Blad wczytywania planszy\n");
+        return 1;
+    }
 
-    int points = score(board, 7, 7, "EK", 'V', 5, 6);
+    for (int row = 0; row < board.row_count; row++) {
+        printf("%s\n", board.cells[row]);
+    }
 
-    printf("tomEK: %d punktow\n", points);
+    int points = score(board, "TOMEK", 'V', 4, 2);
+
+    printf("\nTOMEK: %d\n", points);
+
+    free_board(&board);
     return 0;
 }
