@@ -141,3 +141,33 @@ void free_dictionary(dictionary_t *dictionary)
     dictionary->words = NULL;
     dictionary->word_count = 0;
 }
+
+int read_answer(FILE *file, answer_t *answer)
+{
+    char token[33];
+
+    int result = fscanf(file, "%32s", answer->id);
+    if (result == EOF) {
+        return ferror(file) ? -1 : 0;
+    }
+    if (result != 1 || fscanf(file, "%32s", token) != 1) {
+        return -1;
+    }
+
+    if (strcmp(token, "PASS") == 0) {
+        answer->type = ANSWER_PASS;
+        return 1;
+    }
+    if (strcmp(token, "FORMAT_ERROR") == 0) {
+        answer->type = ANSWER_FORMAT_ERROR;
+        return 1;
+    }
+
+    answer->type = ANSWER_MOVE;
+    answer->row = atoi(token);
+    if (fscanf(file, "%d %c %31s %d", &answer->col, &answer->direction,
+               answer->word, &answer->declared_points) != 4) {
+        return -1;
+    }
+    return 1;
+}

@@ -40,8 +40,12 @@ int score(board_t board, const char *word,
 
         //idziemy w boki od tego slowa i doliczamy te punkty
         if (board.cells[row][col] == '.') {
-            total += sum_side(board, row, col, col_step, row_step)
-                   + sum_side(board, row, col, -col_step, -row_step);
+            int cross = sum_side(board, row, col, col_step, row_step)
+                      + sum_side(board, row, col, -col_step, -row_step);
+
+            if (cross > 0) {
+                total += cross + LETTER_POINTS[word[i] - 'A'];
+            }
         }
     }
     return total;

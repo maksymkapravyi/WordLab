@@ -112,7 +112,6 @@ int Check(dictionary_t* dictionary, board_t* board, int row, int col, int orient
 		{
 			if (used_letters[i] == board->available_letters[j])
 			{
-				board->available_letters[j] = '-'; //litera zuzyta
 				break;
 			}
 			else if (j == strlen(board->available_letters) - 1)
@@ -206,4 +205,37 @@ int Check(dictionary_t* dictionary, board_t* board, int row, int col, int orient
 	free(words_to_check);
 	*points = pts;
 	return VALID;
+}
+
+int evaluate(dictionary_t *dictionary, board_t *board,
+             const char *answers_path, int has_move) //zwraca 0 jak jest dobrze i -1 przy bledzie czytania
+{
+    FILE *file = fopen(answers_path, "r");
+    if (file == NULL) {
+        return -1;
+    }
+
+    answer_t answer;
+    int status;
+
+    while ((status = read_answer(file, &answer)) == 1) {
+        if (answer.type == ANSWER_FORMAT_ERROR) {
+            printf("%s INVALID - -\n", answer.id); //jak jest FORMAT_ERROR
+        } else if (answer.type == ANSWER_PASS) {
+            printf("%s %s - -\n", answer.id, has_move ? "INVALID" : "VALID"); //jak jest PASS
+        } else {
+            int orientation = (answer.direction == 'H') ? HORIZONTAL : VERTICAL;
+            int points = 0;
+
+            if (Check(dictionary, board, answer.row, answer.col,
+                      orientation, answer.word, &points) == VALID) {
+                printf("%s VALID %d %d\n", answer.id, answer.declared_points, points); //poprawny ruch
+            } else {
+                printf("%s INVALID %d -\n", answer.id, answer.declared_points); //nie poprawny ruch
+            }
+        }
+    }
+
+    fclose(file);
+    return status;
 }

@@ -15,9 +15,9 @@ int main(void)
         printf("%s\n", board.cells[row]);
     }
 
-    int points = score(board, "TOMEK", 'V', 4, 2);
+    int points = score(board, "DOM", 'H', 4, 4);
 
-    printf("\nTOMEK: %d\n", points);
+    printf("\nDOM: %d\n", points);
 
     free_board(&board);
     return 0;

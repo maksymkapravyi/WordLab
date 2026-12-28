@@ -10,8 +10,10 @@
 
 #include <string.h>
 #include "reader.h"
-
 #include <stdio.h>
+
 int Check(dictionary_t* dictionary, board_t* board, int row, int col, int orientation,const char* word, int* points);
+
+int evaluate(dictionary_t *dictionary, board_t *board, const char *answers_path, int has_move);
 
 #endif // !MODES
