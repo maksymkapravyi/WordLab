@@ -1,7 +1,6 @@
 #include "modes.h"
 #include "reader.h"
 #include "score.h"
-#include <stdio.h>
 #include <stdlib.h>
 
 int main(int argc, char* argv[])
@@ -33,10 +32,26 @@ int main(int argc, char* argv[])
         }
         int row = atoi(argv[4]);
         int col = atoi(argv[5]);
-        char orientation = argv[6][0];
+        int orientation = -1;
+        if (argv[6][0] == 'H' || argv[6][0] == 'h') {
+            orientation = HORIZONTAL; // Horizontal
+        } else if (argv[6][0] == 'V' || argv[6][0] == 'v') {
+            orientation = VERTICAL; // Vertical
+        } else {
+            printf("Invalid orientation. Use 'H' for horizontal or 'V' for vertical.\n");
+            return 1;
+        }
         char* word = argv[7];
         int points;
-        Check(&dictionary, &board, row, col, &orientation, word, &points);
+        int result = Check(&dictionary, &board, row, col, orientation, word, &points);
+        if (result == VALID)
+        {
+            printf("VALID %d\n", points);
+        }
+        else
+        {
+            printf("INVALID\n");
+        }
     }
     else
     {

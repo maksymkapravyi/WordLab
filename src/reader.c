@@ -111,6 +111,15 @@ error:
     free_dictionary(dictionary);
     return -1;
 }
+int lookup_word(const char *word, const dictionary_t *dictionary)
+{
+    for (int index = 0; index < dictionary->word_count; index++) {
+        if (strcmp(word, dictionary->words[index]) == 0) {
+            return 0;
+        }
+    }
+    return -1;
+}
 
 void free_board(board_t *board)
 {

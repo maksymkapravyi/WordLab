@@ -23,5 +23,6 @@ int load_dictionary(const char *path, dictionary_t *dictionary);
 
 void free_board(board_t *board);
 void free_dictionary(dictionary_t *dictionary);
+int lookup_word(const char *word, const dictionary_t *dictionary);
 
 #endif
