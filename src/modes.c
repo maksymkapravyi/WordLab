@@ -316,6 +316,24 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			}
 		}
 	}
+
+	//czy przechodzi przez srodek jak plansza jest pusta
+	if (is_board_empty(board_to_copy))
+	{
+    	if (board.cells[(board.row_count - 1) / 2][(board.col_count - 1) / 2] == '.')
+    	{
+        	if (log_mode == PRINT_LOG)
+        	{
+    	        printf("Slowo nie przechodzi przez srodek planszy.\n");
+    	    }
+    	    for (int i = 0; i < len; i++)
+    	        free(words_to_check[i]);
+    	    free(words_to_check);
+    	    return INVALID;
+    	}
+    	at_least_one_neighbor = 1; 
+	}
+	
 	if (at_least_one_neighbor == 0)
 	{
 		if (log_mode == PRINT_LOG)
@@ -344,7 +362,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 	for (int i = 0; i < len; i++)
 		free(words_to_check[i]);
 	free(words_to_check);
-	*points = score(board, word, orientation == HORIZONTAL ? (char)'H' : (char)'V', col, row);
+	*points = score(*board_to_copy, word, orientation == HORIZONTAL ? (char)'H' : (char)'V', col, row);
 	return VALID;
 }
 

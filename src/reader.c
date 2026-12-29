@@ -67,6 +67,18 @@ error:
     return -1;
 }
 
+int is_board_empty(const board_t *board)
+{
+    for (int r = 0; r < board->row_count; r++) {
+        for (int c = 0; c < board->col_count; c++) {
+            if (board->cells[r][c] != '.') {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 int load_dictionary(const char *path, dictionary_t *dictionary)
 {
     dictionary->words = NULL;

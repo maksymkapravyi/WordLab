@@ -42,6 +42,7 @@ int read_answer(FILE *file, answer_t *answer);
 
 int load_board(const char *path, board_t *board);
 int load_dictionary(const char *path, dictionary_t *dictionary);
+int is_board_empty(const board_t *board);
 
 void free_board(board_t *board);
 void free_dictionary(dictionary_t *dictionary);
