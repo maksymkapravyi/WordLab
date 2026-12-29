@@ -30,6 +30,13 @@ typedef struct {
     int declared_points;
 } answer_t;
 
+typedef struct{
+    int row;
+    int col;
+    int orientation;
+    char* word;
+    int points;
+} move_t;
 
 int read_answer(FILE *file, answer_t *answer);
 
