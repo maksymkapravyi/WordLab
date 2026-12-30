@@ -7,6 +7,9 @@
 #define MAX_BOARD_SIZE 127
 #define MAX_AVAILABLE_LETTERS 127
 
+#define HORIZONTAL 0
+#define VERTICAL 1
+
 typedef struct {
     int row_count;
     int col_count;
@@ -40,9 +43,14 @@ typedef struct{
 
 int read_answer(FILE *file, answer_t *answer);
 
+void remove_letter(char *letters, char letter);
+
 int load_board(const char *path, board_t *board);
 int load_dictionary(const char *path, dictionary_t *dictionary);
 int is_board_empty(const board_t *board);
+int create_empty_board(board_t *board, int rows, int cols);
+void print_board(const board_t *board);
+void make_move(board_t *board, const move_t *move, char *letters);
 
 void free_board(board_t *board);
 void free_dictionary(dictionary_t *dictionary);

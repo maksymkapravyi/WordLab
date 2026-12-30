@@ -79,6 +79,76 @@ int is_board_empty(const board_t *board)
     return 1;
 }
 
+int create_empty_board(board_t *board, int rows, int cols)
+{
+    board->row_count = rows;
+    board->col_count = cols;
+    board->available_letters[0] = '\0';
+
+    board->cells = calloc(rows, sizeof(char *));
+    if (board->cells == NULL) {
+        return -1;
+    }
+
+    for (int r = 0; r < rows; r++) {
+        board->cells[r] = malloc(cols + 1);
+        if (board->cells[r] == NULL) {
+            free_board(board);
+            return -1;
+        }
+        memset(board->cells[r], '.', cols);
+        board->cells[r][cols] = '\0';
+    }
+    return 0;
+}
+
+void print_board(const board_t *board)
+{
+    for (int r = 0; r < board->row_count; r++) {
+        printf("%s\n", board->cells[r]);
+    }
+}
+
+void make_move(board_t *board, const move_t *move, char *letters)
+{
+    for (int i = 0; move->word[i] != '\0'; i++) {
+        int row = move->row - 1;
+        int column = move->col - 1;
+
+        if (move->orientation == HORIZONTAL) {
+            column += i;
+        } else {
+            row += i;
+        }
+
+        if (board->cells[row][column] == '.') {
+            board->cells[row][column] = move->word[i];
+            remove_letter(letters, move->word[i]);
+        }
+    }
+}
+
+void remove_letter(char *letters, char letter)
+{
+    int length = strlen(letters);
+    int position = -1;
+
+    for (int i = 0; i < length; i++) {
+        if (letters[i] == letter) {
+            position = i;
+            break; 
+        }
+    }
+
+    if (position == -1) {
+        return;
+    }
+
+    for (int i = position; i < length; i++) {
+        letters[i] = letters[i + 1];
+    }
+}
+
 int load_dictionary(const char *path, dictionary_t *dictionary)
 {
     dictionary->words = NULL;

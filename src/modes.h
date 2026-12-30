@@ -5,9 +5,6 @@
 #define INVALID 1
 #define VALIDPASS 2
 
-#define HORIZONTAL 0
-#define VERTICAL 1
-
 #define PRINT_LOG 1
 #define SILENT 0
 
