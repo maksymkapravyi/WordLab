@@ -12,7 +12,7 @@
 #define SILENT 0
 
 #include <string.h>
-#include "reader.h"
+#include "struct_handler.h"
 #include <stdio.h>
 
 int Check(dictionary_t* dictionary, const board_t* board, int row, int col, int orientation,const char* word, int* points, int log_mode); //zwraca VALID lub INVALID, jeżeli inne niż VALID to points = -1

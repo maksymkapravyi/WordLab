@@ -1,5 +1,5 @@
 #include "modes.h"
-#include "reader.h"
+#include "struct_handler.h"
 #include "score.h"
 #include <stdlib.h>
 
