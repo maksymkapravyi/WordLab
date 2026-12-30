@@ -78,7 +78,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 	}
 	if (orientation == HORIZONTAL)
 	{
-		if (col_index + len >= board.col_count) 
+		if (col_index + len > board.col_count) 
 		{
 			if (log_mode == PRINT_LOG)
 			{
@@ -89,7 +89,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 	}
 	else if (orientation == VERTICAL)
 	{
-		if (row_index + len >= board.row_count) 
+		if (row_index + len > board.row_count) 
 		{
 			if (log_mode == PRINT_LOG)
 			{
@@ -332,6 +332,11 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
     	    return INVALID;
     	}
     	at_least_one_neighbor = 1; 
+	}
+
+	if (added_letters < len)
+	{
+		at_least_one_neighbor = 1;
 	}
 	
 	if (at_least_one_neighbor == 0)
