@@ -1,12 +1,15 @@
 CC = gcc
 CFLAGS = -std=c17 -Wall -Wextra -Wpedantic -I. -Isrc
 
-SRC = src/modes.c src/reader.c src/score.c
+SRC = src/modes.c src/struct_handler.c src/score.c
 
 all: wordlab
 
 wordlab: src/main.c $(SRC)
 	$(CC) $(CFLAGS) src/main.c $(SRC) -o wordlab
+
+game: src/game.c $(SRC)
+	$(CC) $(CFLAGS) src/game.c $(SRC) -o game
 
 test_evaluate: test/test_evaluate.c $(SRC)
 	$(CC) $(CFLAGS) test/test_evaluate.c $(SRC) -o test_evaluate
@@ -23,6 +26,6 @@ test: test_evaluate test_read test_score
 	./test_score
 
 clean:
-	rm -f wordlab test_evaluate test_read test_score
+	rm -f wordlab game test_evaluate test_read test_score
 
 .PHONY: all test clean

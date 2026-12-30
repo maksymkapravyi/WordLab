@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "struct_handler.h"
 #include "modes.h"
 
 #define BOARD_SIZE 5
+#define SAVE_FILE "partia.txt"
 
 int main(void)
 {
@@ -14,33 +16,88 @@ int main(void)
         fprintf(stderr, "Blad wczytywania slownika\n");
         return 1;
     }
-    if (create_empty_board(&board, BOARD_SIZE, BOARD_SIZE) != 0) {
+    char letters[2][MAX_AVAILABLE_LETTERS + 1] = {"DOMKOT", "TOMKOT"};
+    int scores[2] = {0, 0};
+
+    game_t game;
+    game.row_count = BOARD_SIZE;
+    game.col_count = BOARD_SIZE;
+    game.move_count = 0;
+
+    char answer = 'n';
+    printf("Wczytac zapisana partie? (t/n): ");
+    if (scanf(" %c", &answer) != 1) {
+        answer = 'n';
+    }
+
+    if (answer == 't' && load_game(&game, SAVE_FILE) != 0) {
+        fprintf(stderr, "Blad wczytywania partii\n");
+        free_dictionary(&dictionary);
+        return 1;
+    }
+
+    if (create_empty_board(&board, game.row_count, game.col_count) != 0) {
         fprintf(stderr, "Blad alokacji pamieci\n");
         free_dictionary(&dictionary);
         return 1;
     }
 
-    char letters[2][MAX_AVAILABLE_LETTERS + 1] = {"DOMKOT", "TOMKOT"};
-    int scores[2] = {0, 0};
-    int player = 0;
+    if (answer == 't') {
+        restore_state(&game, &board, scores, letters);
+    } else {
+        store_state(&game, &board, scores, letters);
+    }
 
     while (1) {
+        int player = game.move_count % 2;
+
         print_board(&board);
         printf("Gracz %d, litery: %s, punkty: %d\n",
                player + 1, letters[player], scores[player]);
-        printf("Ruch (wiersz kolumna H/V slowo), q = koniec: ");
+        printf("Ruch (wiersz kolumna H/V slowo), \nback = cofniecie o jeden ruch, \nquit = koniec, \nsave = zapisanie partii: \n");
 
         move_t move;
         char direction;
         char word[MAX_WORD_LENGTH + 1];
+        char command[MAX_WORD_LENGTH + 1];
 
-        if (scanf("%d %d %c %31s", &move.row, &move.col,
-                  &direction, word) != 4) {
+        if (scanf("%31s", command) != 1) {
+            printf("Nie udalo sie wczytac komendy\n");
+            break;
+        }
+
+        if(strcmp(command, "quit") == 0) {
+            break;
+        }
+
+        if (strcmp(command, "back") == 0) {
+            if (game.move_count == 0) {
+                printf("Nie ma czego cofac\n");
+                continue;
+            }
+            game.move_count--;
+            restore_state(&game, &board, scores, letters);
+            continue;
+        }
+
+        if (strcmp(command, "save") == 0) {
+            if (save_game(&game, SAVE_FILE) != 0) {
+                fprintf(stderr, "Nie udalo sie zapisac partii\n");
+            } else {
+                printf("Zapisano partie\n");
+            }
+            continue;
+        }
+
+        move.row = atoi(command);
+        if (scanf("%d %c %31s", &move.col, &direction, word) != 3) {
+            clear_line();
             break;
         }
 
         if (direction != 'H' && direction != 'V') {
             printf("Kierunek to H albo V\n");
+            clear_line();
             continue;
         }
         move.orientation = (direction == 'H') ? HORIZONTAL : VERTICAL;
@@ -53,10 +110,13 @@ int main(void)
             make_move(&board, &move, letters[player]);
             scores[player] += move.points;
             printf("+%d punktow\n", move.points);
-            player = 1 - player; 
+
+            game.move_count++;
+            store_state(&game, &board, scores, letters);
         } else {
             printf("Sprobuj jeszcze raz\n");
         }
+        clear_line();
     }
 
     free_board(&board);
