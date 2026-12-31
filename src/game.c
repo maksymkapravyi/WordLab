@@ -54,8 +54,8 @@ int main(void)
         print_board(&board);
         printf("Gracz %d, litery: %s, punkty: %d\n",
                player + 1, letters[player], scores[player]);
-        printf("Ruch (wiersz kolumna H/V slowo), \nback = cofniecie o jeden ruch, \nquit = koniec, \nsave = zapisanie partii: \n");
-        printf("pass = pasowanie, \nend = skonczenie partii\n");
+        printf("Ruch (wiersz kolumna H/V slowo), \nback = cofniecie o jeden ruch, \nquit = koniec, \nsave = zapisanie partii\n");
+        printf("pass = pasowanie, \nend = skonczenie partii: \n");
 
         move_t move;
         char direction;
