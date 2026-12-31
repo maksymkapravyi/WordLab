@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "reader.h"
+#include "struct_handler.h"
 #include "modes.h"
 
 int main(void)

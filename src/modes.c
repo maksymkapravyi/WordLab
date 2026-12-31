@@ -10,10 +10,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 
     if (board.cells == NULL)
     {
-        if (log_mode == PRINT_LOG)
-        {
-            printf("Blad alokacji pamieci.\n");
-        }
+	    fprintf(stderr, "Blad alokacji pamieci.\n");
         return INVALID;
     }
 
@@ -38,13 +35,15 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 	int len = -1;
 	int row_index = row - 1; //zmiana na indeksy od 0
 	int col_index = col - 1; //zmiana na indeksy od 0
+	char** words_to_check = NULL;
+	int result = INVALID;
 	if (word == NULL)
 	{
 		if (log_mode == PRINT_LOG)
 		{
 			printf("brak slowa.\n");
 		}
-		return INVALID;
+		goto cleanup;
 	}
 	len = strlen(word);
 	
@@ -64,7 +63,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 		{
 			printf("Slowo nie nalezy do slownika.\n");
 		}
-		return INVALID;
+			goto cleanup;
 	}
 	//
 	//czy zmieści się na planszy
@@ -74,7 +73,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 		{
 			printf("Niepoprawne wspolrzedne.\n");
 		}
-		return INVALID;
+		goto cleanup;
 	}
 	if (orientation == HORIZONTAL)
 	{
@@ -84,7 +83,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("slowo nie miesci sie na planszy.\n");
 			}
-			return INVALID;
+			goto cleanup;
 		}
 	}
 	else if (orientation == VERTICAL)
@@ -95,7 +94,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("slowo nie miesci sie na planszy.\n");
 			}
-			return INVALID;
+			goto cleanup;
 		}
 	}
 	else
@@ -104,7 +103,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 		{
 			printf("Niepoprawna orientacja.\n");
 		}
-		return INVALID;
+		goto cleanup;
 	}
 	//
 	
@@ -129,7 +128,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 				{
 					printf("slowo nie pasuje do planszy (%d, %d).\n", row_index, c + col_index);
 				}
-				return INVALID;
+				goto cleanup;
 			}
 		}
 	}
@@ -149,7 +148,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 				{
 					printf("slowo nie pasuje do planszy (%d, %d).\n", r + row_index, col_index);
 				}
-				return INVALID;
+				goto cleanup;
 			}
 		}
 	}
@@ -160,7 +159,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 		{
 			printf("Nie dodano żadnych liter.\n");
 		}
-		return INVALID;
+		goto cleanup;
 	}
 	for (int i = 0; i < added_letters; i++)
 	{
@@ -186,7 +185,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("Nie masz litery %c w dostepnych literach.\n", letter);
 			}
-			return INVALID;
+			goto cleanup;
 		}
 	}
 	
@@ -201,7 +200,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("slowo przylega do innej litery (przed).\n");
 			}
-			return INVALID;
+			goto cleanup;
 		}
 		if (col_index + len < board.col_count && board.cells[row_index][col_index + len] != '.')
 		{
@@ -209,7 +208,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("slowo przylega do innej litery (po).\n");
 			}
-			return INVALID;
+			goto cleanup;
 		}
 	}
 	else if (orientation == VERTICAL)
@@ -220,7 +219,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("slowo przylega do innej litery (przed).\n");
 			}
-			return INVALID;
+			goto cleanup;
 		}
 		if (row_index + len < board.row_count && board.cells[row_index + len][col_index] != '.')
 		{
@@ -228,19 +227,16 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("slowo przylega do innej litery (po).\n");
 			}
-			return INVALID;
+			goto cleanup;
 		}
 	}
 	//
 	//czy są tworzone pobocznie tylko legalne wyrazy oraz czy wogule ma sąsiedztwo z innymi literami
-	char** words_to_check = calloc((size_t)len, sizeof *words_to_check);
+	words_to_check = calloc((size_t)len, sizeof *words_to_check);
 	if (words_to_check == NULL)
 	{
-		if (log_mode == PRINT_LOG)
-		{
-			printf("Blad alokacji pamieci.\n");
-		}
-		return INVALID;
+		fprintf(stderr, "Blad alokacji pamieci.\n");
+		goto cleanup;
 	}
 	
 	int at_least_one_neighbor = 0;
@@ -261,14 +257,8 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			words_to_check[c] = calloc((size_t)(end - start + 2), sizeof(char));
 			if (words_to_check[c] == NULL)
 			{
-				if (log_mode == PRINT_LOG)
-				{
-					printf("Blad alokacji pamieci.\n");
-				}
-				for (int i = 0; i < c; i++)
-					free(words_to_check[i]);
-				free(words_to_check);
-				return INVALID;
+				fprintf(stderr, "Blad alokacji pamieci.\n");
+				goto cleanup;
 			}
 			for (int r = start; r <= end; r++)
 			{
@@ -297,14 +287,8 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			words_to_check[r] = calloc((size_t)(end - start + 2), sizeof(char));
 			if (words_to_check[r] == NULL)
 			{
-				if (log_mode == PRINT_LOG)
-				{
-					printf("Blad alokacji pamieci.\n");
-				}
-				for (int i = 0; i < r; i++)
-					free(words_to_check[i]);
-				free(words_to_check);
-				return INVALID;
+				fprintf(stderr, "Blad alokacji pamieci.\n");
+				goto cleanup;
 			}
 			for (int c = start; c <= end; c++)
 			{
@@ -320,18 +304,15 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 	//czy przechodzi przez srodek jak plansza jest pusta
 	if (is_board_empty(board_to_copy))
 	{
-    	if (board.cells[(board.row_count - 1) / 2][(board.col_count - 1) / 2] == '.')
-    	{
-        	if (log_mode == PRINT_LOG)
-        	{
-    	        printf("Slowo nie przechodzi przez srodek planszy.\n");
-    	    }
-    	    for (int i = 0; i < len; i++)
-    	        free(words_to_check[i]);
-    	    free(words_to_check);
-    	    return INVALID;
-    	}
-    	at_least_one_neighbor = 1; 
+		if (board.cells[(board.row_count - 1) / 2][(board.col_count - 1) / 2] == '.')
+		{
+			if (log_mode == PRINT_LOG)
+			{
+				printf("Slowo nie przechodzi przez srodek planszy.\n");
+			}
+			goto cleanup;
+		}
+		at_least_one_neighbor = 1;
 	}
 
 	if (added_letters < len)
@@ -345,10 +326,7 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 		{
 			printf("Nie dodano żadnych liter sąsiadujących z innymi literami.\n");
 		}
-		for (int i = 0; i < len; i++)
-			free(words_to_check[i]);
-		free(words_to_check);
-		return INVALID;
+		goto cleanup;
 	}
 	for (int i = 0; i < len; i++)
 	{
@@ -358,17 +336,21 @@ int Check(dictionary_t* dictionary, const board_t* board_to_copy, int row, int c
 			{
 				printf("utworzono slowo, ktore nie nalezy do slownika.\n");
 			}
-			for (int j = 0; j < len; j++)
-				free(words_to_check[j]);
-			free(words_to_check);
-			return INVALID;
+			goto cleanup;
 		}
 	}
-	for (int i = 0; i < len; i++)
-		free(words_to_check[i]);
-	free(words_to_check);
 	*points = score(*board_to_copy, word, orientation == HORIZONTAL ? (char)'H' : (char)'V', col, row);
-	return VALID;
+	result = VALID;
+
+cleanup:
+	if (words_to_check != NULL)
+	{
+		for (int i = 0; i < len; i++)
+			free(words_to_check[i]);
+		free(words_to_check);
+	}
+	free_board(&board);
+	return result;
 }
 
 int evaluate(dictionary_t *dictionary, board_t *board,
@@ -410,7 +392,7 @@ int solve(dictionary_t *dictionary, board_t *board, move_t *best_m, int *max_p)
 	int possible_move_count = 0;
 	if (moves == NULL)
 	{
-		printf("Blad alokacji pamieci.\n");
+		fprintf(stderr, "Blad alokacji pamieci.\n");
 		return -1;
 	}
 	//generowanie wszystkich możliwych ruchówi ich punk
@@ -434,7 +416,7 @@ int solve(dictionary_t *dictionary, board_t *board, move_t *best_m, int *max_p)
 						moves[possible_move_count].word = dictionary->words[w];
 						moves[possible_move_count].points = points;
 						possible_move_count++;
-						printf("Znaleziono poprawny ruch: (%d, %d), orientacja: %s, slowo: %s, punkty: %d\n", r + 1, c + 1, (o == HORIZONTAL) ? "H" : "V", dictionary->words[w], points);
+						//printf("Znaleziono poprawny ruch: (%d, %d), orientacja: %s, slowo: %s, punkty: %d\n", r + 1, c + 1, (o == HORIZONTAL) ? "H" : "V", dictionary->words[w], points);
 					}
 				}
 			}
