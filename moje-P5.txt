@@ -1,0 +1,2 @@
+moje3 PASS
+proba3 PASS

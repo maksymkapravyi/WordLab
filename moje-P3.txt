@@ -1,0 +1,2 @@
+moje2 2 4 H DAM 16
+proba2 4 4 H DOM 9

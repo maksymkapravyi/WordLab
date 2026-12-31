@@ -395,7 +395,7 @@ int solve(dictionary_t *dictionary, board_t *board, move_t *best_m, int *max_p)
 		fprintf(stderr, "Blad alokacji pamieci.\n");
 		return -1;
 	}
-	//generowanie wszystkich możliwych ruchówi ich punk
+	//generowanie wszystkich możliwych ruchów i sprawdzanie ich poprawności
 	for (int r = 0; r < board->row_count; r++)
 	{
 		for (int c = 0; c < board->col_count; c++)
@@ -408,7 +408,7 @@ int solve(dictionary_t *dictionary, board_t *board, move_t *best_m, int *max_p)
 					if (Check(dictionary, board, r + 1, c + 1, o, dictionary->words[w], &points, SILENT) == VALID)
 					{
 						//szybki test Check
-						Check(dictionary, board, r + 1, c + 1, o, dictionary->words[w], &points, PRINT_LOG);
+						//Check(dictionary, board, r + 1, c + 1, o, dictionary->words[w], &points, PRINT_LOG);
 						//
 						moves[possible_move_count].row = r + 1;
 						moves[possible_move_count].col = c + 1;
