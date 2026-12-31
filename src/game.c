@@ -55,6 +55,7 @@ int main(void)
         printf("Gracz %d, litery: %s, punkty: %d\n",
                player + 1, letters[player], scores[player]);
         printf("Ruch (wiersz kolumna H/V slowo), \nback = cofniecie o jeden ruch, \nquit = koniec, \nsave = zapisanie partii: \n");
+        printf("pass = pasowanie, \nend = skonczenie partii\n");
 
         move_t move;
         char direction;
@@ -88,6 +89,31 @@ int main(void)
             }
             continue;
         }
+
+        if (strcmp(command, "pass") == 0) {
+            game.move_count++;
+            store_state(&game, &board, scores, letters);
+            continue;
+        }
+
+        if (strcmp(command, "end") == 0) {
+            printf("Gracz 1: %d, gracz 2: %d\n", scores[0], scores[1]);
+
+            if (scores[0] > scores[1]) {
+                printf("Wygral gracz 1!\n");
+            } else if (scores[1] > scores[0]) {
+                printf("Wygral gracz 2!\n");
+            } else {
+                printf("Remis\n");
+            }
+            break;
+        }
+
+        if (game.move_count >= MAX_AVAILABLE_LETTERS * 2) {
+                printf("Historia pelna, wpisz end i/lub save\n");
+                clear_line();
+                continue;
+            }
 
         move.row = atoi(command);
         if (scanf("%d %c %31s", &move.col, &direction, word) != 3) {
