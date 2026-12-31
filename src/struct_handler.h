@@ -3,9 +3,9 @@
 
 #include <stdio.h>
 
-#define MAX_WORD_LENGTH 127
-#define MAX_BOARD_SIZE 127
-#define MAX_AVAILABLE_LETTERS 127
+#define MAX_WORD_LENGTH 31
+#define MAX_BOARD_SIZE 31
+#define MAX_AVAILABLE_LETTERS 63
 
 #define HORIZONTAL 0
 #define VERTICAL 1
