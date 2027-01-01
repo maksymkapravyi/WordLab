@@ -25,6 +25,11 @@ test: test_evaluate test_read test_score
 	./test_read
 	./test_score
 
+test_edge: wordlab
+	./wordlab check przyklady/dictionary.txt test/edge.txt 3 3 H DOM
+	./wordlab check przyklady/dictionary.txt test/edge.txt 3 4 H DOM
+	./wordlab check przyklady/dictionary.txt test/edge.txt 2 3 H DOM
+
 clean:
 	rm -f wordlab game test_evaluate test_read test_score
 
