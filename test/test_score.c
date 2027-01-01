@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "reader.h"
+#include "struct_handler.h"
 #include "score.h"
 
 int main(void)

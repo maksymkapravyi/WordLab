@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "reader.h"
+#include "struct_handler.h"
 
 int main(void){
     board_t board;
